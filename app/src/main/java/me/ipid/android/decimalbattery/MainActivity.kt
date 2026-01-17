@@ -5,36 +5,38 @@ import android.os.Handler
 import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import kotlinx.android.synthetic.main.activity_main.*
+import me.ipid.android.decimalbattery.databinding.ActivityMainBinding
 
 private const val TAG = "MainActivity"
 
 /**
- * 更新电量的间隔时间（ms）。
+ * The interval between battery updates（ms）。
  */
 const val UPDATE_INTERVAL: Long = 500
 
 class MainActivity : AppCompatActivity() {
 
-    // 缓存的全局 handler，用于定时更新电量
+    private lateinit var binding: ActivityMainBinding
+
+    // A cached global handler that updates the battery on a regular basis
     val handler = Handler()
 
-    // 全局唯一 Runnable，用于更新电量
+    // A globally unique Runnable for updating the battery
     val updater = this.BatteryUpdater()
 
     /**
-     * 更新电量值，并在指定时间过后再次递归更新。
+     * Update the battery value and recursively update it again after the specified time.
      */
     inner class BatteryUpdater : Runnable {
         override fun run() {
-            // 尝试懒初始化，如果不成功就弹框
+            // Try lazy initialization, pop the box if it doesn't work
             val initSucceed = BatteryInfo.init(this@MainActivity)
             if (!initSucceed) {
                 mustExitDialog()
                 return
             }
 
-            // 更新电量文本
+            // Update the battery text
             val batteryStr = String.format(
                 "%.2f%%",
                 BatteryInfo.getBattery(
@@ -42,22 +44,23 @@ class MainActivity : AppCompatActivity() {
                     2 * UPDATE_INTERVAL
                 ) * 100.0
             )
-            text_battery.text = batteryStr
+            binding.textBattery.text = batteryStr
 
-            // postDelayed 只执行一次，因此需要递归调用
+            // postDelayed is executed only once, so a recursive call is required
             handler.postDelayed(this, UPDATE_INTERVAL)
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
     }
 
     override fun onStart() {
         super.onStart()
 
-        // 在 resume 时立刻更新电量
+        // Update the battery immediately on resume
         Log.d(TAG, "onStart: 回到前台，开始更新电量")
         updater.run()
     }
@@ -65,7 +68,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
 
-        // 在切换到后台后停止更新电量
+        // Stop updating the battery after switching to the background
         Log.d(TAG, "onStop: 切入后台，删除电量更新 updater")
         handler.removeCallbacks(updater)
     }
@@ -79,6 +82,4 @@ class MainActivity : AppCompatActivity() {
             .setOnDismissListener { this.finish() }
             .show()
     }
-
-
 }
