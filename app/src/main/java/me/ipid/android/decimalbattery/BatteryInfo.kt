@@ -11,23 +11,17 @@ private const val TAG = "BatteryInfo"
 private const val STATE_FILE = "system_state.serialize"
 
 /**
- * 计算从 BatteryManager 获取的值是否是无效值。
+ * Calculate whether the value obtained from the BatteryManager is an invalid value
  */
 fun invalidBatteryInfo(value: Int): Boolean =
     (value <= 0 || value == Int.MAX_VALUE)
-
-/**
- * 计算从 BatteryManager 获取的值是否是无效值。
- */
-fun invalidBatteryInfo(value: Long): Boolean =
-    (value <= 0L || value == Long.MAX_VALUE)
 
 object BatteryInfo {
     private lateinit var batteryMan: BatteryManager
     private var state: SystemState = StateInitial()
 
     fun init(act: Activity): Boolean {
-        // 懒初始化：如果已经初始化，就不再初始化
+        // Lazy initialization: If it has already been initialized, it will no longer be initialized
         when (state) {
             is StateInitial -> {
                 Log.d(TAG, "init: 获取 BatteryManager")
@@ -68,14 +62,14 @@ object BatteryInfo {
         when (curState) {
             is StateInitial -> error("Unreachable")
             is StateInitialized -> {
-                // 如果系统百分比值正好改变，且时间差在 updateInterval 内
+                // If the system percentage value changes exactly and the time difference is within the updateInterval
                 if (curState.lastCapPercent != percent && curState.isOnTime(interval)) {
 
-                    // 此时电量百分比比较准，所以用这个时候的数据来估计电量
+                    // At this time, the battery percentage is more accurate, so use the data at this time to estimate the battery
                     val totalMah = estimateTotalMah(percent, mah)
                     state = StateEstimated(totalMah)
                     tryWriteStateToFile(STATE_FILE, context, state)
-                    Log.d(TAG, "getBattery: 状态转移为 ESTIMATED 并持久化")
+                    Log.d(TAG, "getBattery: The state transition is ESTIMATED and persisted")
 
                     result = mah.toDouble() / totalMah.toDouble()
 
@@ -90,7 +84,7 @@ object BatteryInfo {
             }
         }
 
-        Log.d(TAG, "getBatteryText: 当前电量 $mah")
+        Log.d(TAG, "getBatteryText: Current battery $mah")
         return result
     }
 

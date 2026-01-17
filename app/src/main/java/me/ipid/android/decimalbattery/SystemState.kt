@@ -15,7 +15,7 @@ class StateInitialized(val totalMah: Int, var lastCapPercent: Int, var lastTime:
     SystemState() {
 
     /**
-     * 计算 lastTime 与当前时间的差值是否在 interval 之内。
+     * Calculate whether the difference between lastTime and the current time is within the interval.
      */
     fun isOnTime(interval: Long): Boolean {
         val timeDiff = System.currentTimeMillis() - lastTime
@@ -35,7 +35,7 @@ fun tryWriteStateToFile(file: String, context: Context, state: SystemState): Boo
             it.writeObject(state)
         }
     } catch (e: Exception) {
-        Log.e(TAG, "tryWriteStateToFile: state 持久化失败", e)
+        Log.e(TAG, "tryWriteStateToFile: state Persistence fails", e)
         return false
     }
 
@@ -50,7 +50,7 @@ fun tryReadStateFromFile(file: String, context: Context): SystemState? {
             state = it.readObject() as SystemState
         }
     } catch (e: Exception) {
-        Log.e(TAG, "readStateFromFile: 从文件读取 state 失败", e)
+        Log.e(TAG, "readStateFromFile: Failed to read state from file", e)
     }
 
     return state
